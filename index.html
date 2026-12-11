@@ -1,0 +1,1803 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOM Quest — изучаем JavaScript</title>
+
+    <style>
+        :root {
+            --green: #58cc02;
+            --dark-green: #46a302;
+            --blue: #1cb0f6;
+            --purple: #9146e8;
+            --yellow: #ffc800;
+            --red: #ff4b4b;
+            --text: #374151;
+            --border: #e5e7eb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f7faf5;
+            color: var(--text);
+        }
+
+        /* Шапка сайта */
+
+        header {
+            background: white;
+            border-bottom: 2px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1150px;
+            margin: auto;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 900;
+            color: var(--green);
+            letter-spacing: -1px;
+        }
+
+        nav {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #64748b;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--green);
+        }
+
+        .stats {
+            display: flex;
+            gap: 18px;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .xp {
+            color: #d99e00;
+        }
+
+        .hearts {
+            color: var(--red);
+        }
+
+        /* Основная часть */
+
+        main {
+            max-width: 1050px;
+            margin: auto;
+            padding: 25px 20px;
+        }
+
+        section {
+            scroll-margin-top: 130px;
+            margin-bottom: 48px;
+        }
+
+        .hero {
+            background: linear-gradient(130deg, #58cc02, #17ad77);
+            border-radius: 28px;
+            padding: 50px 35px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+            overflow: hidden;
+            box-shadow: 0 7px 0 #329b40;
+        }
+
+        .hero-text {
+            max-width: 650px;
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 49px);
+            line-height: 1.15;
+            margin-bottom: 18px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.22);
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .mascot {
+            width: 220px;
+            min-width: 170px;
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-12px);
+            }
+        }
+
+        /* Кнопки */
+
+        button, .btn {
+            display: inline-block;
+            border: none;
+            border-radius: 14px;
+            padding: 14px 24px;
+            background: var(--green);
+            color: white;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--dark-green);
+            transition: 0.15s;
+        }
+
+        button:hover, .btn:hover {
+            filter: brightness(1.06);
+            transform: translateY(-2px);
+        }
+
+        button:active, .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 var(--dark-green);
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-white {
+            background: white;
+            color: var(--dark-green);
+            box-shadow: 0 5px 0 #d7ead0;
+        }
+
+        .btn-blue {
+            background: var(--blue);
+            box-shadow: 0 5px 0 #148bc4;
+        }
+
+        .btn-purple {
+            background: var(--purple);
+            box-shadow: 0 5px 0 #7033b4;
+        }
+
+        /* Прогресс */
+
+        .progress-card {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 22px;
+            padding: 22px;
+            margin: 35px 0 45px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .progress-track {
+            height: 17px;
+            border-radius: 30px;
+            background: #e5e7eb;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 30px;
+            background: linear-gradient(90deg, #58cc02, #a3e635);
+            transition: width 0.6s;
+        }
+
+        /* Заголовки */
+
+        .section-title {
+            font-size: 30px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #84909d;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        /* Карточки */
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: 0 4px 0 var(--border);
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .card h3 {
+            margin: 15px 0 10px;
+            font-size: 20px;
+        }
+
+        .card p {
+            line-height: 1.7;
+            color: #64748b;
+        }
+
+        .icon {
+            width: 62px;
+            height: 62px;
+            display: grid;
+            place-items: center;
+            border-radius: 18px;
+            font-size: 30px;
+        }
+
+        .green-bg {
+            background: #e2f8cc;
+        }
+
+        .blue-bg {
+            background: #d9f3ff;
+        }
+
+        .purple-bg {
+            background: #f0e3ff;
+        }
+
+        .yellow-bg {
+            background: #fff1bd;
+        }
+
+        .pink-bg {
+            background: #ffe1e7;
+        }
+
+        /* Теория */
+
+        .panel {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 24px;
+            padding: 28px;
+            margin-top: 24px;
+        }
+
+        .panel h3 {
+            font-size: 23px;
+            margin-bottom: 15px;
+        }
+
+        .panel p {
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        pre {
+            background: #1e293b;
+            color: #bef264;
+            border-radius: 16px;
+            padding: 20px;
+            overflow-x: auto;
+            font-size: 14px;
+            line-height: 1.8;
+            margin: 15px 0;
+        }
+
+        code {
+            font-family: Consolas, monospace;
+        }
+
+        .note {
+            border-left: 5px solid var(--blue);
+            border-radius: 10px;
+            padding: 18px;
+            background: #eaf8ff;
+            line-height: 1.7;
+        }
+
+        /* DOM-дерево */
+
+        .tree {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+            padding: 30px 0;
+        }
+
+        .node {
+            font-family: Consolas, monospace;
+            font-weight: 700;
+            padding: 12px 20px;
+            border: 2px solid #a8de7e;
+            border-radius: 12px;
+            background: #e6f9d7;
+            color: #398500;
+        }
+
+        .node.blue {
+            background: #e0f5ff;
+            border-color: #8dd8ff;
+            color: #148bc4;
+        }
+
+        .node.purple {
+            background: #f0e3ff;
+            border-color: #d1b2ff;
+            color: #8038ce;
+        }
+
+        .line {
+            width: 3px;
+            height: 25px;
+            background: #cbd5e1;
+        }
+
+        .branches {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* Практическая работа */
+
+        .task {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 20px 0;
+            border-bottom: 2px dashed var(--border);
+        }
+
+        .task:last-child {
+            border-bottom: none;
+        }
+
+        .task-number {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            background: var(--blue);
+            color: white;
+            border-radius: 14px;
+            font-weight: 900;
+            font-size: 18px;
+        }
+
+        .task h4 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .task p {
+            margin-bottom: 0;
+        }
+
+        .demo {
+            margin: 20px 0;
+            padding: 30px 15px;
+            text-align: center;
+            background: #ecfdf5;
+            border: 3px dashed #a3df72;
+            border-radius: 20px;
+            transition: 0.4s;
+        }
+
+        .demo h3 {
+            transition: 0.3s;
+        }
+
+        .demo-buttons {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .demo-item {
+            display: inline-block;
+            background: white;
+            border-radius: 12px;
+            margin: 5px;
+            padding: 10px 15px;
+            border: 2px solid #a3df72;
+            animation: appear 0.3s;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: scale(0.7);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Редактор кода */
+
+        textarea {
+            width: 100%;
+            min-height: 170px;
+            resize: vertical;
+            border: 2px solid #334155;
+            background: #1e293b;
+            color: #bef264;
+            padding: 20px;
+            border-radius: 16px;
+            font: 15px/1.7 Consolas, monospace;
+            outline: none;
+            margin: 15px 0;
+        }
+
+        textarea:focus {
+            border-color: var(--green);
+        }
+
+        .result {
+            background: #f8fafc;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        iframe {
+            width: 100%;
+            min-height: 100px;
+            border: none;
+            background: white;
+            border-radius: 10px;
+        }
+
+        /* Тренажёр */
+
+        .quiz {
+            background: white;
+            border-radius: 24px;
+            border: 2px solid var(--border);
+            padding: 30px;
+            box-shadow: 0 5px 0 var(--border);
+        }
+
+        .quiz-top {
+            display: flex;
+            justify-content: space-between;
+            color: #84909d;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .quiz h3 {
+            font-size: 24px;
+            margin: 25px 0;
+        }
+
+        .answers {
+            display: grid;
+            gap: 13px;
+            margin-bottom: 22px;
+        }
+
+        .answer {
+            width: 100%;
+            text-align: left;
+            background: white;
+            border: 2px solid #e2e8f0;
+            color: var(--text);
+            box-shadow: 0 4px 0 #e2e8f0;
+            padding: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        .answer:hover {
+            background: #f0f9ff;
+            border-color: var(--blue);
+        }
+
+        .answer.selected {
+            background: #dff4ff;
+            border-color: var(--blue);
+            box-shadow: 0 4px 0 #a5ddf8;
+            color: #087fb7;
+        }
+
+        .answer.correct {
+            background: #e4f9d0;
+            border-color: var(--green);
+            box-shadow: 0 4px 0 #b7e790;
+            color: #398500;
+            opacity: 1;
+        }
+
+        .answer.wrong {
+            background: #ffe4e4;
+            border-color: var(--red);
+            box-shadow: 0 4px 0 #ffb9b9;
+            color: #dc2626;
+            opacity: 1;
+        }
+
+        .feedback {
+            display: none;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        .feedback.success {
+            display: block;
+            background: #e4f9d0;
+            color: #398500;
+        }
+
+        .feedback.error {
+            display: block;
+            background: #ffe4e4;
+            color: #dc2626;
+        }
+
+        .quiz-bottom {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .finish {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .finish-emoji {
+            font-size: 85px;
+            margin-bottom: 15px;
+            animation: floating 3s infinite;
+        }
+
+        .finish p {
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        /* Автор проекта */
+
+        .author {
+            background: linear-gradient(135deg, #7942d1, #a855f7);
+            border-radius: 25px;
+            padding: 35px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .avatar {
+            width: 85px;
+            height: 85px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            font-size: 45px;
+        }
+
+        .author h2 {
+            font-size: 27px;
+            margin: 7px 0;
+        }
+
+        .author p {
+            line-height: 1.7;
+        }
+
+        footer {
+            padding: 25px;
+            text-align: center;
+            color: #94a3b8;
+            border-top: 2px solid var(--border);
+            font-size: 14px;
+        }
+
+        /* Адаптация под телефон */
+
+        @media (max-width: 750px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                text-align: center;
+                flex-direction: column-reverse;
+                padding: 30px 20px;
+            }
+
+            .mascot {
+                width: 140px;
+                min-width: 0;
+            }
+
+            .header-content {
+                justify-content: center;
+            }
+
+            nav {
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .panel, .quiz {
+                padding: 20px;
+            }
+
+            .author {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            section {
+                scroll-margin-top: 180px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-content">
+            <div class="logo">🌱 DOM Quest</div>
+
+            <nav>
+                <a href="#home">Главная</a>
+                <a href="#theory">Теория</a>
+                <a href="#practice">Практика</a>
+                <a href="#trainer">Тренажёр</a>
+            </nav>
+
+            <div class="stats">
+                <span class="xp">⚡ <span id="xp">0</span> XP</span>
+                <span class="hearts">❤️ <span id="hearts">3</span></span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- Главная -->
+
+        <section class="hero" id="home">
+            <div class="hero-text">
+                <span class="tag">🚀 Интерактивное обучение</span>
+
+                <h1>Покори мир DOM!</h1>
+
+                <p>
+                    Изучай JavaScript, управляй элементами сайта,
+                    выполняй задания и получай очки опыта.
+                    Программирование — это увлекательное приключение!
+                </p>
+
+                <a href="#theory" class="btn btn-white">
+                    НАЧАТЬ ОБУЧЕНИЕ →
+                </a>
+            </div>
+
+            <!-- Персонаж сайта -->
+
+            <svg class="mascot" viewBox="0 0 240 250"
+                 role="img" aria-label="Зелёный робот-программист">
+
+                <ellipse cx="120" cy="230" rx="75" ry="12"
+                         fill="#167e36" opacity="0.3"/>
+
+                <path d="M120 40 Q80 0 66 20 Q74 58 120 55"
+                      fill="#b7f568"/>
+
+                <path d="M120 40 Q152 0 175 15 Q175 52 120 55"
+                      fill="#d7ff94"/>
+
+                <rect x="35" y="65" width="170" height="145"
+                      rx="54" fill="#a3e635"/>
+
+                <rect x="48" y="77" width="144" height="103"
+                      rx="36" fill="#eaffc8"/>
+
+                <rect x="58" y="87" width="124" height="83"
+                      rx="27" fill="#175e45"/>
+
+                <ellipse cx="91" cy="120" rx="12" ry="17"
+                         fill="white"/>
+
+                <ellipse cx="149" cy="120" rx="12" ry="17"
+                         fill="white"/>
+
+                <circle cx="95" cy="115" r="4" fill="#175e45"/>
+                <circle cx="153" cy="115" r="4" fill="#175e45"/>
+
+                <path d="M108 145 Q120 159 132 145"
+                      fill="none" stroke="white"
+                      stroke-width="5" stroke-linecap="round"/>
+
+                <rect x="9" y="115" width="32" height="65"
+                      rx="16" fill="#84cc16"
+                      transform="rotate(20 25 147)"/>
+
+                <rect x="199" y="115" width="32" height="65"
+                      rx="16" fill="#84cc16"
+                      transform="rotate(-20 215 147)"/>
+
+                <rect x="63" y="198" width="45" height="27"
+                      rx="12" fill="#ffc800"/>
+
+                <rect x="132" y="198" width="45" height="27"
+                      rx="12" fill="#ffc800"/>
+
+                <text x="120" y="197" text-anchor="middle"
+                      font-size="17" fill="#398500"
+                      font-weight="bold">DOM</text>
+            </svg>
+        </section>
+
+        <!-- Прогресс -->
+
+        <div class="progress-card">
+            <div class="progress-info">
+                <span>🏆 Твой прогресс</span>
+                <span id="progressText">0%</span>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill" id="mainProgress"></div>
+            </div>
+        </div>
+
+        <!-- Теория -->
+
+        <section id="theory">
+
+            <h2 class="section-title">📚 Изучаем DOM</h2>
+
+            <p class="subtitle">
+                Уровень 1. Познакомимся с основами управления веб-страницей.
+            </p>
+
+            <div class="cards">
+
+                <div class="card">
+                    <div class="icon green-bg">🌳</div>
+                    <h3>Что такое DOM?</h3>
+                    <p>
+                        Document Object Model — объектная модель
+                        документа, представляющая HTML-страницу
+                        в виде дерева объектов.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="icon blue-bg">🔍</div>
+                    <h3>Поиск элементов</h3>
+                    <p>
+                        JavaScript позволяет находить элементы
+                        страницы по ID, классу, тегу или CSS-селектору.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="icon purple-bg">✨</div>
+                    <h3>Изменение элементов</h3>
+                    <p>
+                        С помощью DOM можно менять текст, цвет,
+                        размеры и другие свойства элементов сайта.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="icon yellow-bg">🧩</div>
+                    <h3>Создание элементов</h3>
+                    <p>
+                        Метод createElement() создаёт новые
+                        HTML-элементы прямо из JavaScript.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="icon pink-bg">🖱️</div>
+                    <h3>События</h3>
+                    <p>
+                        События позволяют реагировать на клики,
+                        ввод текста и другие действия пользователя.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="icon green-bg">🗑️</div>
+                    <h3>Удаление элементов</h3>
+                    <p>
+                        Метод remove() удаляет выбранный
+                        элемент из структуры HTML-документа.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="panel">
+                <h3>🌳 Структура DOM-дерева</h3>
+
+                <p>
+                    Браузер преобразует HTML-код в дерево объектов.
+                    Каждый HTML-тег представлен отдельным узлом.
+                </p>
+
+                <div class="tree">
+                    <div class="node">document</div>
+                    <div class="line"></div>
+                    <div class="node blue">&lt;html&gt;</div>
+                    <div class="line"></div>
+
+                    <div class="branches">
+                        <div class="node purple">&lt;head&gt;</div>
+                        <div class="node purple">&lt;body&gt;</div>
+                    </div>
+
+                    <div style="width:180px; height:24px;
+                                border-right:3px solid #cbd5e1;"></div>
+
+                    <div class="branches">
+                        <div class="node">&lt;h1&gt;</div>
+                        <div class="node">&lt;p&gt;</div>
+                        <div class="node">&lt;button&gt;</div>
+                    </div>
+                </div>
+
+                <div class="note">
+                    💡 <strong>Запомни:</strong> DOM — это связующее
+                    звено между HTML и JavaScript. Именно благодаря
+                    DOM веб-страницы становятся интерактивными.
+                </div>
+            </div>
+
+            <div class="panel">
+
+                <h3>💻 Основные команды JavaScript</h3>
+
+                <p>1. Поиск элемента по идентификатору:</p>
+
+                <pre><code>const element = document.getElementById("title");</code></pre>
+
+                <p>2. Поиск элемента по CSS-селектору:</p>
+
+                <pre><code>const element = document.querySelector(".card");</code></pre>
+
+                <p>3. Изменение текста и цвета:</p>
+
+                <pre><code>element.textContent = "Привет, DOM!";
+element.style.color = "green";</code></pre>
+
+                <p>4. Создание нового элемента:</p>
+
+                <pre><code>const paragraph = document.createElement("p");
+paragraph.textContent = "Новый элемент";
+document.body.appendChild(paragraph);</code></pre>
+
+                <p>5. Обработка нажатия на кнопку:</p>
+
+                <pre><code>button.addEventListener("click", function() {
+    alert("Кнопка нажата!");
+});</code></pre>
+
+                <button id="theoryButton" onclick="completeTheory()">
+                    ✓ ТЕОРИЯ ИЗУЧЕНА — +20 XP
+                </button>
+
+            </div>
+        </section>
+
+        <!-- Практическая работа -->
+
+        <section id="practice">
+
+            <h2 class="section-title">🧪 Практическая работа</h2>
+
+            <p class="subtitle">
+                Уровень 2. Попробуй управлять элементами самостоятельно!
+            </p>
+
+            <div class="panel">
+
+                <h3>Задание №1. Управление элементами</h3>
+
+                <p>
+                    Цель работы: научиться взаимодействовать
+                    с HTML-элементами с помощью JavaScript.
+                </p>
+
+                <div class="task">
+                    <div class="task-number">1</div>
+                    <div>
+                        <h4>Измени текст</h4>
+                        <p>Используй свойство textContent.</p>
+                    </div>
+                </div>
+
+                <div class="task">
+                    <div class="task-number">2</div>
+                    <div>
+                        <h4>Измени цвет</h4>
+                        <p>Используй свойство style.backgroundColor.</p>
+                    </div>
+                </div>
+
+                <div class="task">
+                    <div class="task-number">3</div>
+                    <div>
+                        <h4>Добавь новый элемент</h4>
+                        <p>Используй createElement() и appendChild().</p>
+                    </div>
+                </div>
+
+                <div class="task">
+                    <div class="task-number">4</div>
+                    <div>
+                        <h4>Удали элемент</h4>
+                        <p>Используй метод remove().</p>
+                    </div>
+                </div>
+
+                <div class="demo" id="demoBox">
+
+                    <div style="font-size:50px;">🤖</div>
+
+                    <h3 id="demoTitle">Привет! Я DOM-робот!</h3>
+
+                    <p>Попробуй изменить меня!</p>
+
+                    <div id="newElements"></div>
+                </div>
+
+                <div class="demo-buttons">
+
+                    <button onclick="changeText()">
+                        ✏️ Изменить текст
+                    </button>
+
+                    <button class="btn-blue" onclick="changeColor()">
+                        🎨 Изменить цвет
+                    </button>
+
+                    <button class="btn-purple" onclick="addElement()">
+                        ＋ Добавить
+                    </button>
+
+                    <button onclick="removeElement()"
+                            style="background:#ff4b4b;
+                            box-shadow:0 5px 0 #d93131;">
+                        🗑️ Удалить
+                    </button>
+
+                </div>
+
+                <div id="practiceFeedback"
+                     class="note"
+                     style="margin-top:20px;"
+                     aria-live="polite">
+                    Выполнено действий: 0 из 4.
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <h3>⌨️ Задание №2. Напиши свой код</h3>
+
+                <p>
+                    Измени текст заголовка с ID
+                    <strong>example</strong> на
+                    <strong>«Я изучаю DOM!»</strong>,
+                    установи зелёный цвет и нажми кнопку запуска.
+                </p>
+
+                <textarea id="codeEditor"
+                          spellcheck="false"
+                          aria-label="Редактор JavaScript">// Напиши код на JavaScript
+
+const title = document.getElementById("example");
+
+title.textContent = "Я изучаю DOM!";
+title.style.color = "green";
+</textarea>
+
+                <button onclick="runCode()">
+                    ▶ ЗАПУСТИТЬ КОД
+                </button>
+
+                <button class="btn-blue" onclick="resetCode()">
+                    ↻ СБРОСИТЬ
+                </button>
+
+                <div class="result">
+                    <strong>🖥️ Результат выполнения:</strong>
+
+                    <iframe id="output"
+                            title="Результат JavaScript"
+                            sandbox="allow-scripts"></iframe>
+                </div>
+
+                <div id="editorFeedback"
+                     class="note"
+                     style="margin-top:15px;"
+                     aria-live="polite">
+                    Запусти код, чтобы проверить задание.
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Тренажёр -->
+
+        <section id="trainer">
+
+            <h2 class="section-title">🎮 DOM-тренажёр</h2>
+
+            <p class="subtitle">
+                Уровень 3. Проверь свои знания!
+                За каждый правильный ответ получай 10 XP.
+            </p>
+
+            <div class="quiz" id="quiz">
+
+                <div class="quiz-top">
+                    <span id="questionNumber">Вопрос 1 из 8</span>
+                    <span id="quizHearts">❤️❤️❤️</span>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill" id="quizProgress"></div>
+                </div>
+
+                <h3 id="question"></h3>
+
+                <div class="answers" id="answers"></div>
+
+                <div class="feedback" id="feedback"
+                     aria-live="polite"></div>
+
+                <div class="quiz-bottom">
+
+                    <button id="checkButton"
+                            onclick="checkAnswer()" disabled>
+                        ПРОВЕРИТЬ
+                    </button>
+
+                    <button id="nextButton"
+                            onclick="nextQuestion()"
+                            style="display:none;">
+                        ПРОДОЛЖИТЬ →
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Автор -->
+
+        <section class="author">
+
+            <div class="avatar">👨‍💻</div>
+
+            <div>
+                <p>Автор учебного проекта</p>
+                <h2>Русинов Давид</h2>
+                <p><strong>Ученик 11А класса</strong></p>
+                <p>
+                    Проект по информатике на тему
+                    «Работа с DOM (Document Object Model)».
+                </p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        🌱 DOM Quest • Учись, практикуйся, развивайся!
+        <br><br>
+        © 2026 Русинов Давид — 11А класс
+    </footer>
+
+    <script>
+
+        // ==================================
+        // Система прогресса и очков опыта
+        // ==================================
+
+        let xp = 0;
+        let hearts = 3;
+        let theoryCompleted = false;
+        let editorCompleted = false;
+
+        const completedActions = new Set();
+        const rewardedQuestions = new Set();
+
+        function updateStats() {
+            document.getElementById("xp").textContent = xp;
+            document.getElementById("hearts").textContent = hearts;
+
+            const progress = Math.min(
+                100,
+                Math.round(xp / 140 * 100)
+            );
+
+            document.getElementById("mainProgress")
+                .style.width = progress + "%";
+
+            document.getElementById("progressText")
+                .textContent = progress + "%";
+
+            const quizHearts =
+                document.getElementById("quizHearts");
+
+            if (quizHearts) {
+                quizHearts.textContent =
+                    "❤️".repeat(hearts) +
+                    "🤍".repeat(3 - hearts);
+            }
+        }
+
+        function addXP(amount) {
+            xp += amount;
+            updateStats();
+        }
+
+        function completeTheory() {
+            if (!theoryCompleted) {
+                theoryCompleted = true;
+                addXP(20);
+
+                const button =
+                    document.getElementById("theoryButton");
+
+                button.textContent = "✓ ТЕОРИЯ ПРОЙДЕНА";
+                button.disabled = true;
+            }
+        }
+
+        // ==================================
+        // Практическая работа
+        // ==================================
+
+        function rewardAction(action) {
+
+            if (!completedActions.has(action)) {
+                completedActions.add(action);
+                addXP(5);
+            }
+
+            const feedback =
+                document.getElementById("practiceFeedback");
+
+            feedback.textContent =
+                completedActions.size === 4
+                ? "🎉 Отлично! Все 4 действия выполнены. Получено 20 XP!"
+                : "✅ Выполнено действий: " +
+                  completedActions.size + " из 4.";
+        }
+
+        function changeText() {
+
+            document.getElementById("demoTitle")
+                .textContent = "Ура! Ты изменил DOM! 🎉";
+
+            rewardAction("text");
+        }
+
+        const colors = [
+            "#dbeafe",
+            "#fce7f3",
+            "#fef3c7",
+            "#ede9fe",
+            "#dcfce7"
+        ];
+
+        let colorIndex = 0;
+
+        function changeColor() {
+
+            document.getElementById("demoBox")
+                .style.backgroundColor = colors[colorIndex];
+
+            colorIndex = (colorIndex + 1) % colors.length;
+
+            rewardAction("color");
+        }
+
+        let elementCount = 0;
+
+        function addElement() {
+
+            const element = document.createElement("span");
+
+            element.className = "demo-item";
+            element.textContent = "🌟 Элемент " + (++elementCount);
+
+            document.getElementById("newElements")
+                .appendChild(element);
+
+            rewardAction("add");
+        }
+
+        function removeElement() {
+
+            const container =
+                document.getElementById("newElements");
+
+            if (container.lastElementChild) {
+
+                container.lastElementChild.remove();
+
+                rewardAction("remove");
+
+            } else {
+
+                document.getElementById("practiceFeedback")
+                    .textContent =
+                    "💡 Сначала добавь элемент, а затем удали его.";
+
+            }
+        }
+
+        // ==================================
+        // Интерактивный редактор JavaScript
+        // ==================================
+
+        const initialCode =
+            document.getElementById("codeEditor").value;
+
+        let executionToken = "";
+
+        function resetPreview() {
+            executionToken = "";
+
+            document.getElementById("output").srcdoc =
+                '<h2 id="example" style="font-family:Arial">' +
+                'Исходный заголовок</h2>';
+        }
+
+        resetPreview();
+
+        function runCode() {
+
+            const code =
+                document.getElementById("codeEditor").value;
+
+            executionToken =
+                Date.now() + "-" + Math.random();
+
+            document.getElementById("editorFeedback")
+                .textContent = "⏳ Проверяем код...";
+
+            // Код выполняется в изолированном iframe.
+
+            const encodedCode = JSON.stringify(code)
+                .replace(/</g, "\\u003c");
+
+            const token = JSON.stringify(executionToken);
+
+            document.getElementById("output").srcdoc = `
+                <!DOCTYPE html>
+                <html lang="ru">
+                <body style="font-family:Arial;padding:10px;">
+
+                    <h2 id="example">Исходный заголовок</h2>
+
+                    <script>
+                        try {
+                            new Function(${encodedCode})();
+
+                            const title =
+                                document.getElementById("example");
+
+                            const success = Boolean(
+                                title &&
+                                title.textContent.trim() === "Я изучаю DOM!" &&
+                                getComputedStyle(title).color === "rgb(0, 128, 0)"
+                            );
+
+                            parent.postMessage({
+                                token: ${token},
+                                success: success
+                            }, "*");
+
+                        } catch (error) {
+
+                            const message =
+                                document.createElement("p");
+
+                            message.style.color = "red";
+                            message.textContent =
+                                "Ошибка: " + error.message;
+
+                            document.body.appendChild(message);
+
+                            parent.postMessage({
+                                token: ${token},
+                                error: error.message
+                            }, "*");
+                        }
+                    <\/script>
+
+                </body>
+                </html>
+            `;
+        }
+
+        window.addEventListener("message", function(event) {
+
+            const output = document.getElementById("output");
+
+            if (
+                event.source !== output.contentWindow ||
+                !event.data ||
+                !executionToken ||
+                event.data.token !== executionToken
+            ) {
+                return;
+            }
+
+            const feedback =
+                document.getElementById("editorFeedback");
+
+            if (event.data.error) {
+
+                feedback.textContent =
+                    "❌ Ошибка: " + event.data.error;
+
+            } else if (event.data.success) {
+
+                feedback.textContent =
+                    "🎉 Правильно! Задание выполнено. +20 XP";
+
+                if (!editorCompleted) {
+                    editorCompleted = true;
+                    addXP(20);
+                }
+
+            } else {
+
+                feedback.textContent =
+                    "💡 Почти! Проверь текст заголовка и зелёный цвет.";
+
+            }
+        });
+
+        function resetCode() {
+
+            document.getElementById("codeEditor").value =
+                initialCode;
+
+            resetPreview();
+
+            document.getElementById("editorFeedback")
+                .textContent =
+                "Запусти код, чтобы проверить задание.";
+        }
+
+        // ==================================
+        // Вопросы тренажёра
+        // ==================================
+
+        const questions = [
+
+            {
+                question: "Как расшифровывается DOM?",
+                answers: [
+                    "Data Object Method",
+                    "Document Object Model",
+                    "Digital Online Module",
+                    "Document Online Manager"
+                ],
+                correct: 1,
+                explanation:
+                    "DOM — это объектная модель документа."
+            },
+
+            {
+                question: "Как найти элемент по его ID?",
+                answers: [
+                    "document.findId()",
+                    "document.createElement()",
+                    "document.getElementById()",
+                    "document.remove()"
+                ],
+                correct: 2,
+                explanation:
+                    "getElementById() находит элемент по идентификатору."
+            },
+
+            {
+                question: "Какое свойство изменяет текст элемента?",
+                answers: [
+                    "textContent",
+                    "style.color",
+                    "className",
+                    "appendChild"
+                ],
+                correct: 0,
+                explanation:
+                    "textContent позволяет получить или изменить текст."
+            },
+
+            {
+                question: "Как создать новый HTML-элемент?",
+                answers: [
+                    "document.querySelector()",
+                    "document.newTag()",
+                    "document.addElement()",
+                    "document.createElement()"
+                ],
+                correct: 3,
+                explanation:
+                    "createElement() создаёт новый HTML-элемент."
+            },
+
+            {
+                question: "Какое событие происходит при нажатии кнопки?",
+                answers: [
+                    "scroll",
+                    "click",
+                    "load",
+                    "resize"
+                ],
+                correct: 1,
+                explanation:
+                    "Событие click происходит при нажатии на элемент."
+            },
+
+            {
+                question: "Как изменить цвет текста элемента?",
+                answers: [
+                    'element.color("red")',
+                    'element.textContent = "red"',
+                    'element.style.color = "red"',
+                    'element.remove("red")'
+                ],
+                correct: 2,
+                explanation:
+                    "Свойство style.color изменяет цвет текста."
+            },
+
+            {
+                question: "Что возвращает document.querySelector()?",
+                answers: [
+                    "Первый элемент, подходящий под CSS-селектор",
+                    "Все элементы страницы",
+                    "Случайный элемент",
+                    "Количество элементов"
+                ],
+                correct: 0,
+                explanation:
+                    "querySelector() возвращает первый подходящий элемент или null."
+            },
+
+            {
+                question: "Как удалить элемент из DOM?",
+                answers: [
+                    "element.hide()",
+                    "element.clear()",
+                    "element.delete()",
+                    "element.remove()"
+                ],
+                correct: 3,
+                explanation:
+                    "Метод remove() удаляет элемент из DOM-дерева."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let selectedAnswer = null;
+        let correctCount = 0;
+        let answered = false;
+
+        // ==================================
+        // Логика тренажёра
+        // ==================================
+
+        function showQuestion() {
+
+            selectedAnswer = null;
+            answered = false;
+
+            const data = questions[currentQuestion];
+
+            document.getElementById("questionNumber")
+                .textContent =
+                "Вопрос " + (currentQuestion + 1) +
+                " из " + questions.length;
+
+            document.getElementById("quizProgress")
+                .style.width =
+                (currentQuestion / questions.length * 100) + "%";
+
+            document.getElementById("question")
+                .textContent = data.question;
+
+            const answersBox =
+                document.getElementById("answers");
+
+            answersBox.innerHTML = "";
+
+            data.answers.forEach(function(answer, index) {
+
+                const button = document.createElement("button");
+
+                button.className = "answer";
+                button.textContent =
+                    (index + 1) + ". " + answer;
+
+                button.addEventListener("click", function() {
+                    selectAnswer(index);
+                });
+
+                answersBox.appendChild(button);
+            });
+
+            document.getElementById("feedback").className =
+                "feedback";
+
+            document.getElementById("checkButton").disabled = true;
+
+            document.getElementById("checkButton")
+                .style.display = "inline-block";
+
+            document.getElementById("nextButton")
+                .style.display = "none";
+
+            updateStats();
+        }
+
+        function selectAnswer(index) {
+
+            if (answered) return;
+
+            selectedAnswer = index;
+
+            document.querySelectorAll(".answer")
+                .forEach(function(button, i) {
+                    button.classList.toggle(
+                        "selected", i === index
+                    );
+                });
+
+            document.getElementById("checkButton")
+                .disabled = false;
+        }
+
+        function checkAnswer() {
+
+            if (selectedAnswer === null || answered) return;
+
+            answered = true;
+
+            const data = questions[currentQuestion];
+            const buttons = document.querySelectorAll(".answer");
+            const feedback = document.getElementById("feedback");
+
+            buttons.forEach(function(button) {
+                button.disabled = true;
+            });
+
+            buttons[data.correct].classList.add("correct");
+
+            if (selectedAnswer === data.correct) {
+
+                correctCount++;
+
+                const alreadyRewarded =
+                    rewardedQuestions.has(currentQuestion);
+
+                if (!alreadyRewarded) {
+                    rewardedQuestions.add(currentQuestion);
+                    addXP(10);
+                }
+
+                feedback.className = "feedback success";
+
+                feedback.textContent =
+                    "🎉 Правильно! " +
+                    (alreadyRewarded ? "" : "+10 XP. ") +
+                    data.explanation;
+
+            } else {
+
+                hearts = Math.max(0, hearts - 1);
+
+                buttons[selectedAnswer].classList.add("wrong");
+
+                feedback.className = "feedback error";
+
+                feedback.textContent =
+                    "❌ Не совсем. " + data.explanation;
+
+                updateStats();
+            }
+
+            document.getElementById("quizProgress")
+                .style.width =
+                ((currentQuestion + 1) / questions.length * 100)
+                + "%";
+
+            document.getElementById("checkButton")
+                .style.display = "none";
+
+            document.getElementById("nextButton")
+                .style.display = "inline-block";
+
+            document.getElementById("nextButton").textContent =
+                hearts === 0 ? "ПОСМОТРЕТЬ РЕЗУЛЬТАТ" : "ПРОДОЛЖИТЬ →";
+        }
+
+        function nextQuestion() {
+
+            if (!answered) return;
+
+            if (hearts <= 0) {
+                finishQuiz(false);
+                return;
+            }
+
+            currentQuestion++;
+
+            if (currentQuestion >= questions.length) {
+                finishQuiz(true);
+            } else {
+                showQuestion();
+            }
+        }
+
+        // Сохраняем исходную разметку для перезапуска.
+
+        const quizTemplate =
+            document.getElementById("quiz").innerHTML;
+
+        function finishQuiz(completed) {
+
+            document.getElementById("quiz").innerHTML = `
+                <div class="finish">
+
+                    <div class="finish-emoji">
+                        ${completed ? "🏆" : "💪"}
+                    </div>
+
+                    <h2>
+                        ${completed
+                            ? "Тренажёр пройден!"
+                            : "Жизни закончились!"}
+                    </h2>
+
+                    <p>
+                        Правильных ответов:
+                        <strong>${correctCount} из ${questions.length}</strong>
+                        <br>
+                        Всего накоплено:
+                        <strong>⚡ ${xp} XP</strong>
+                    </p>
+
+                    <p>
+                        ${completed
+                            ? "Отличная работа! Продолжай изучать JavaScript!"
+                            : "Повтори теорию и попробуй ещё раз. У тебя получится!"}
+                    </p>
+
+                    <button onclick="restartQuiz()">
+                        ↻ ПРОЙТИ ЕЩЁ РАЗ
+                    </button>
+
+                </div>
+            `;
+        }
+
+        function restartQuiz() {
+
+            currentQuestion = 0;
+            correctCount = 0;
+            selectedAnswer = null;
+            hearts = 3;
+            answered = false;
+
+            document.getElementById("quiz").innerHTML =
+                quizTemplate;
+
+            showQuestion();
+        }
+
+        showQuestion();
+        updateStats();
+
+    </script>
+
+</body>
+</html>
